@@ -1,28 +1,41 @@
 import type { NextConfig } from "next";
 
-// public/ed/<slug>.html, in /ed1…/ed7 order.
-const ED_LANDERS = [
-  "lander-a-quad",
-  "lander-b-prequiz",
-  "lander-c-braverx",
-  "instaready",
-  "primed",
-  "instaready-comparison",
-  "instaready-listicle",
-];
+// Short launch slug -> public/ed/<file>.html. Ported as-is from
+// instarx-ed-lp (PRO-847) and numbered in the order the client reviewed them;
+// the React ED treatment v2 and v3 pages continue the sequence at
+// app/(pages)/ed8 and app/(pages)/ed9. /ed1 (lander-a-quad) is not here: it
+// redirects, see redirects() below. Like everything in public/, each file is
+// also reachable at /ed/<file>.html, so its CTAs still point at the ED intake.
+const ED_LANDERS: Record<string, string> = {
+  "/ed2": "lander-b-prequiz",
+  "/ed3": "lander-c-braverx",
+  "/ed4": "instaready",
+  "/ed5": "primed",
+  "/ed6": "instaready-comparison",
+  "/ed7": "instaready-listicle",
+};
 
 const nextConfig: NextConfig = {
   // gzip is on by default; the production host (CDN) adds brotli on top.
   compress: true,
-  // ED landers ported as-is from instarx-ed-lp: static HTML + assets live in
-  // public/ed/ and are served only at the short /ed1…/ed7 launch slugs
-  // (PRO-847), numbered in the order the client reviewed them. The React
-  // ED treatment v2 and v3 pages continue the sequence at app/(pages)/ed8
-  // and app/(pages)/ed9.
+  // /ed1 sent ED visitors into the GLP-1 intake (INS-748), so it now hands off
+  // to the ED lander at ready.instarx.com instead of serving lander-a-quad.
+  // Next passes the incoming query string (utm_*, fbclid, gclid) through to
+  // the destination unchanged. Temporary (307) so browsers don't cache it for
+  // good if /ed1 is ever brought back.
+  async redirects() {
+    return [
+      {
+        source: "/ed1",
+        destination: "https://ready.instarx.com/",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
-    return ED_LANDERS.map((slug, i) => ({
-      source: `/ed${i + 1}`,
-      destination: `/ed/${slug}.html`,
+    return Object.entries(ED_LANDERS).map(([source, file]) => ({
+      source,
+      destination: `/ed/${file}.html`,
     }));
   },
   images: {

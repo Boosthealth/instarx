@@ -22,8 +22,11 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ED_DIR = join(ROOT, "public", "ed");
 
-/** Where every CTA on the landers goes (PRO-847). */
-const INTAKE_HREF = "https://my.instarx.com/intake/weight-management";
+/**
+ * Where every CTA on the landers goes: the ED intake the ready landers use
+ * (INS-748; PRO-847 originally pointed them at the GLP-1 intake by mistake).
+ */
+const INTAKE_HREF = "https://my.instarx.com/intake/insta-ready";
 /** Placeholder host the landers were exported with. */
 const PLACEHOLDER_HREF = "https://spray.instarx.com/";
 
